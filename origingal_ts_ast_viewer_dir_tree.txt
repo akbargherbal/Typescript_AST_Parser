@@ -1,0 +1,178 @@
+*IMPORTANT*: Due to the size of the original repo (`dsherret/ts-ast-viewer`), I can’t attach it all in this chat session. It’s available on GitHub, so you can either view or clone it from there. If you need to see a specific file, just let me know and I can share its content. Otherwise, here is the directory tree structure.
+
+ts-ast-viewer/
+├── CNAME
+├── deno.jsonc
+├── deno.lock
+├── docs/
+│   ├── about.md
+│   └── images/
+│       └── developer-console.png
+├── dprint.json
+├── index.html
+├── LICENSE
+├── manifest.json
+├── package.json
+├── readme.md
+├── scripts/
+│   ├── addTypeScriptVersions.ts
+│   ├── analyzers/
+│   │   ├── index.ts
+│   │   └── TsAnalyzer.ts
+│   ├── copyLibFiles.ts
+│   ├── createCompilerVersions.ts
+│   ├── createFactoryCode.ts
+│   ├── createPublicApiInfo.ts
+│   ├── getCompilerVersions.ts
+│   └── patchPackage.ts
+├── src/
+│   ├── actions/
+│   │   └── index.tsx
+│   ├── App.css
+│   ├── App.tsx
+│   ├── AppContext.tsx
+│   ├── compiler/
+│   │   ├── compiler.generated.ts
+│   │   ├── CompilerApi.ts
+│   │   ├── compilerVersions.generated.ts
+│   │   ├── convertOptions.test.ts
+│   │   ├── convertOptions.ts
+│   │   ├── createSourceFile.ts
+│   │   ├── getChildrenFunction.ts
+│   │   ├── getCompilerApi.ts
+│   │   ├── getDescendantAtRange.ts
+│   │   ├── getFactoryCodeGenerator.ts
+│   │   ├── getStartSafe.ts
+│   │   └── index.ts
+│   ├── components/
+│   │   ├── CodeEditor.tsx
+│   │   ├── ErrorBoundary.tsx
+│   │   ├── ExternalLink.tsx
+│   │   ├── FactoryCodeEditor.tsx
+│   │   ├── FlowNodeGraph.tsx
+│   │   ├── index.ts
+│   │   ├── LazyTreeView.tsx
+│   │   ├── Options.tsx
+│   │   ├── PropertiesViewer.tsx
+│   │   ├── Spinner.tsx
+│   │   ├── ToolTippedText.tsx
+│   │   └── TreeViewer.tsx
+│   ├── constants/
+│   │   ├── actions.ts
+│   │   └── index.tsx
+│   ├── external/
+│   │   └── react-treeview.css
+│   ├── hooks/
+│   │   ├── index.ts
+│   │   └── useOnClickOutside.ts
+│   ├── main.tsx
+│   ├── reducers/
+│   │   └── index.tsx
+│   ├── resources/
+│   │   ├── factoryCode/
+│   │   │   └── typescript.generated.ts
+│   │   ├── libFiles/
+│   │   │   └── typescript/
+│   │   │       ├── index.ts
+│   │   │       ├── lib.decorators.legacy.ts
+│   │   │       ├── lib.decorators.ts
+│   │   │       ├── lib.dom.iterable.ts
+│   │   │       ├── lib.dom.ts
+│   │   │       ├── lib.es2015.collection.ts
+│   │   │       ├── lib.es2015.core.ts
+│   │   │       ├── lib.es2015.generator.ts
+│   │   │       ├── lib.es2015.iterable.ts
+│   │   │       ├── lib.es2015.promise.ts
+│   │   │       ├── lib.es2015.proxy.ts
+│   │   │       ├── lib.es2015.reflect.ts
+│   │   │       ├── lib.es2015.symbol.ts
+│   │   │       ├── lib.es2015.symbol.wellknown.ts
+│   │   │       ├── lib.es2015.ts
+│   │   │       ├── lib.es2016.array.include.ts
+│   │   │       ├── lib.es2016.full.ts
+│   │   │       ├── lib.es2016.ts
+│   │   │       ├── lib.es2017.full.ts
+│   │   │       ├── lib.es2017.intl.ts
+│   │   │       ├── lib.es2017.object.ts
+│   │   │       ├── lib.es2017.sharedmemory.ts
+│   │   │       ├── lib.es2017.string.ts
+│   │   │       ├── lib.es2017.ts
+│   │   │       ├── lib.es2017.typedarrays.ts
+│   │   │       ├── lib.es2018.asyncgenerator.ts
+│   │   │       ├── lib.es2018.asynciterable.ts
+│   │   │       ├── lib.es2018.full.ts
+│   │   │       ├── lib.es2018.intl.ts
+│   │   │       ├── lib.es2018.promise.ts
+│   │   │       ├── lib.es2018.regexp.ts
+│   │   │       ├── lib.es2018.ts
+│   │   │       ├── lib.es2019.array.ts
+│   │   │       ├── lib.es2019.full.ts
+│   │   │       ├── lib.es2019.intl.ts
+│   │   │       ├── lib.es2019.object.ts
+│   │   │       ├── lib.es2019.string.ts
+│   │   │       ├── lib.es2019.symbol.ts
+│   │   │       ├── lib.es2019.ts
+│   │   │       ├── lib.es2020.bigint.ts
+│   │   │       ├── lib.es2020.date.ts
+│   │   │       ├── lib.es2020.full.ts
+│   │   │       ├── lib.es2020.intl.ts
+│   │   │       ├── lib.es2020.number.ts
+│   │   │       ├── lib.es2020.promise.ts
+│   │   │       ├── lib.es2020.sharedmemory.ts
+│   │   │       ├── lib.es2020.string.ts
+│   │   │       ├── lib.es2020.symbol.wellknown.ts
+│   │   │       ├── lib.es2020.ts
+│   │   │       ├── lib.es2021.full.ts
+│   │   │       ├── lib.es2021.intl.ts
+│   │   │       ├── lib.es2021.promise.ts
+│   │   │       ├── lib.es2021.string.ts
+│   │   │       ├── lib.es2021.ts
+│   │   │       ├── lib.es2021.weakref.ts
+│   │   │       ├── lib.es2022.array.ts
+│   │   │       ├── lib.es2022.error.ts
+│   │   │       ├── lib.es2022.full.ts
+│   │   │       ├── lib.es2022.intl.ts
+│   │   │       ├── lib.es2022.object.ts
+│   │   │       ├── lib.es2022.regexp.ts
+│   │   │       ├── lib.es2022.sharedmemory.ts
+│   │   │       ├── lib.es2022.string.ts
+│   │   │       ├── lib.es2022.ts
+│   │   │       ├── lib.es2023.array.ts
+│   │   │       ├── lib.es2023.full.ts
+│   │   │       ├── lib.es2023.ts
+│   │   │       ├── lib.es5.ts
+│   │   │       ├── lib.es6.ts
+│   │   │       ├── lib.esnext.full.ts
+│   │   │       ├── lib.esnext.intl.ts
+│   │   │       ├── lib.esnext.ts
+│   │   │       ├── lib.scripthost.ts
+│   │   │       ├── lib.ts
+│   │   │       ├── lib.webworker.importscripts.ts
+│   │   │       ├── lib.webworker.iterable.ts
+│   │   │       └── lib.webworker.ts
+│   │   └── publicApiInfo/
+│   │       └── typescript.generated.ts
+│   ├── types/
+│   │   └── index.tsx
+│   ├── utils/
+│   │   ├── __tests/
+│   │   │   ├── arrayUtils.test.ts
+│   │   │   ├── createLineNumberAndColumns.test.ts
+│   │   │   ├── enumUtils.test.ts
+│   │   │   ├── LineAndColumnComputer.test.ts
+│   │   │   └── StateSaver.test.ts
+│   │   ├── arrayUtils.ts
+│   │   ├── assertNever.ts
+│   │   ├── Box.ts
+│   │   ├── createHashSet.ts
+│   │   ├── createLineNumberAndColumns.ts
+│   │   ├── enumUtils.ts
+│   │   ├── getSyntaxKindName.ts
+│   │   ├── index.ts
+│   │   ├── LineAndColumnComputer.ts
+│   │   ├── sleep.ts
+│   │   ├── StateSaver.ts
+│   │   └── UrlSaver.ts
+│   └── vite-env.d.ts
+└── vite.config.ts
+
