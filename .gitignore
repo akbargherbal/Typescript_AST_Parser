@@ -1,0 +1,31 @@
+# Output directory
+output/
+*.json
+
+# Deno
+.deno/
+deno.lock
+
+# Node modules (if you ever port to Node)
+node_modules/
+.venv/
+venv/
+
+# Python
+__pycache__/
+.Python
+
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log

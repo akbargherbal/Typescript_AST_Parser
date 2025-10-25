@@ -1,0 +1,16 @@
+{
+  "tasks": {
+    "parse": "deno run --allow-read --allow-write --allow-env --sloppy-imports cli.ts",
+    "parse-all": "deno run --allow-read --allow-write --allow-env --sloppy-imports parse_all.ts",
+    "validate": "deno run --allow-read --allow-env --sloppy-imports validate_output.ts",
+    "test": "deno run --allow-read --allow-write --allow-env --sloppy-imports parse_all.ts && deno run --allow-read --sloppy-imports validate_output.ts output/*.json"
+  },
+  "compilerOptions": {
+    "lib": ["deno.window", "dom"],
+    "strict": true
+  },
+  "imports": {
+    "typescript": "npm:typescript@^5.9.0",
+    "circular-json": "npm:circular-json@^0.5.9"
+  }
+}
