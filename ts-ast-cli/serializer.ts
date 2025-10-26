@@ -1,5 +1,5 @@
 import CircularJson from "circular-json";
-import type { CompilerApi, Node, SourceFile } from "./compiler/CompilerApi.ts";
+import type { CompilerApi, Node, SourceFile, TypeChecker, Program } from "./compiler/CompilerApi.ts";
 import { getChildrenFunction } from "./compiler/getChildrenFunction.ts";
 import { getStartSafe } from "./compiler/getStartSafe.ts";
 import type { SerializedNode, SerializedOutput } from "./types/index.ts";
@@ -10,12 +10,16 @@ export function serializeAST(
   api: CompilerApi,
   sourceFile: SourceFile,
   treeMode: TreeMode = TreeMode.forEachChild,
+  bindingEnabled: boolean = false,
+  bindingTools?: { typeChecker: TypeChecker; program: Program },
+  propertiesEnabled: boolean = false  // ← ADDED: Default false for minimal output
 ): SerializedOutput {
   const nodeMap = new Map<Node, string>();
   const nodes: SerializedNode[] = [];
   let nodeCounter = 0;
 
   const getChildrenFunc = getChildrenFunction(treeMode, sourceFile);
+  const typeChecker = bindingEnabled && bindingTools ? bindingTools.typeChecker : undefined;
 
   // First pass: assign IDs to all nodes
   function assignIds(node: Node) {
@@ -45,7 +49,7 @@ export function serializeAST(
       depth,
       parentId,
       childIds,
-      properties: extractProperties(node),
+      properties: propertiesEnabled ? extractProperties(node) : {},  // ← MODIFIED: Conditional extraction
     };
 
     nodes.push(serialized);
@@ -142,6 +146,30 @@ export function serializeAST(
       }
     }
 
+    // Add type information if binding is enabled
+    if (typeChecker && bindingEnabled) {
+      try {
+        const symbol = typeChecker.getSymbolAtLocation(node);
+        if (symbol) {
+          properties._symbol = {
+            name: symbol.name,
+            flags: symbol.flags,
+            declarations: symbol.declarations?.length || 0,
+          };
+        }
+
+        const type = typeChecker.getTypeAtLocation(node);
+        if (type) {
+          properties._type = {
+            flags: type.flags,
+            typeString: typeChecker.typeToString(type),
+          };
+        }
+      } catch {
+        // Type checking might fail for some nodes, that's OK
+      }
+    }
+
     return properties;
   }
 
@@ -166,7 +194,8 @@ export function serializeAST(
       treeMode: treeMode === TreeMode.forEachChild
         ? "forEachChild"
         : "getChildren",
-      bindingEnabled: false,
+      bindingEnabled: bindingEnabled,
+      propertiesEnabled: propertiesEnabled,  // ← ADDED: Track properties flag
     },
     sourceFile: {
       fileName: sourceFile.fileName,

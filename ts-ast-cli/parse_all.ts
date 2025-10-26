@@ -24,7 +24,19 @@ async function ensureDir(dir: string) {
 }
 
 async function main() {
-  console.log("🚀 Starting batch processing...\n");
+  // Parse flags
+  let propertiesEnabled = false;  // Default: properties OFF for minimal output
+  
+  for (const arg of Deno.args) {
+    if (arg === '--enable-properties') {
+      propertiesEnabled = true;
+    } else if (arg === '--disable-properties') {
+      propertiesEnabled = false;
+    }
+  }
+
+  console.log("🚀 Starting batch processing...");
+  console.log(`📦 Properties: ${propertiesEnabled ? 'enabled' : 'disabled'}\n`);
 
   // Ensure output directory exists
   await ensureDir(OUTPUT_DIR);
@@ -66,23 +78,38 @@ async function main() {
       // Read and parse
       const code = await Deno.readTextFile(inputPath);
       const scriptKind = getScriptKindFromExtension(ext);
-      const { sourceFile } = createSourceFile(api, code, scriptTarget, scriptKind);
+      const { sourceFile, bindingTools } = createSourceFile(api, code, scriptTarget, scriptKind);
 
-      // Serialize
-      const output = serializeAST(api, sourceFile, TreeMode.forEachChild);
+      // Enable binding - call bindingTools to get type checker
+      const binding = bindingTools();
+
+      // Serialize with flags
+      const output = serializeAST(
+        api, 
+        sourceFile, 
+        TreeMode.forEachChild,
+        true, // bindingEnabled
+        binding,
+        propertiesEnabled  // ← ADDED: Pass properties flag
+      );
       const jsonOutput = JSON.stringify(output, null, 2);
 
       // Write output
       await Deno.writeTextFile(outputPath, jsonOutput);
+
+      // Get file size
+      const stats = await Deno.stat(outputPath);
+      const sizeKB = (stats.size / 1024).toFixed(2);
 
       results.push({
         file: fileName,
         success: true,
         nodes: output.nodes.length,
         outputPath,
+        sizeKB: parseFloat(sizeKB),
       });
 
-      console.log(`   ✅ Success! ${output.nodes.length} nodes → ${outputPath}\n`);
+      console.log(`   ✅ Success! ${output.nodes.length} nodes → ${outputPath} (${sizeKB} KB)\n`);
     } catch (error) {
       results.push({
         file: fileName,
@@ -94,9 +121,9 @@ async function main() {
   }
 
   // Summary
-  console.log("=" .repeat(60));
+  console.log("=".repeat(60));
   console.log("📊 SUMMARY");
-  console.log("=" .repeat(60));
+  console.log("=".repeat(60));
   
   const successful = results.filter((r) => r.success);
   const failed = results.filter((r) => !r.success);
@@ -107,9 +134,11 @@ async function main() {
 
   if (successful.length > 0) {
     console.log("Successful files:");
+    const totalSize = successful.reduce((sum, r) => sum + (r.sizeKB || 0), 0);
     for (const result of successful) {
-      console.log(`  • ${result.file} (${result.nodes} nodes)`);
+      console.log(`  • ${result.file} (${result.nodes} nodes, ${result.sizeKB} KB)`);
     }
+    console.log(`\n💾 Total output size: ${totalSize.toFixed(2)} KB`);
     console.log();
   }
 
@@ -122,6 +151,7 @@ async function main() {
   }
 
   console.log(`📂 Output directory: ${OUTPUT_DIR}/`);
+  console.log(`📦 Properties: ${propertiesEnabled ? 'enabled' : 'disabled'}`);
 }
 
 function getScriptKindFromExtension(ext: string | undefined): ScriptKind {

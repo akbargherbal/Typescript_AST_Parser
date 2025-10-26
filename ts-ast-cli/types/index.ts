@@ -23,6 +23,7 @@ export interface SerializedOutput {
     scriptTarget: string;
     treeMode: string;
     bindingEnabled: boolean;
+    propertiesEnabled: boolean;  // ← ADDED: Track properties flag
   };
   sourceFile: {
     fileName: string;

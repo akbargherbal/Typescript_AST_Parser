@@ -9,14 +9,35 @@ import type { ScriptKind, ScriptTarget } from "./compiler/CompilerApi.ts";
 async function main() {
   const args = Deno.args;
 
-  if (args.length === 0) {
-    console.error("Usage: deno run --allow-read --allow-write cli.ts <input-file> [output-file]");
-    console.error("       deno run --allow-read --allow-write cli.ts input/script.ts output/script_ts.json");
+  // Parse flags and file arguments
+  let propertiesEnabled = false;  // Default: properties OFF for minimal output
+  const fileArgs: string[] = [];
+  
+  for (const arg of args) {
+    if (arg === '--enable-properties') {
+      propertiesEnabled = true;
+    } else if (arg === '--disable-properties') {
+      propertiesEnabled = false;
+    } else {
+      fileArgs.push(arg);
+    }
+  }
+
+  if (fileArgs.length === 0) {
+    console.error("Usage: deno run --allow-read --allow-write cli.ts [--enable-properties] <input-file> [output-file]");
+    console.error("");
+    console.error("Examples:");
+    console.error("  deno run --allow-read --allow-write cli.ts input/script.ts output/script_ts.json");
+    console.error("  deno run --allow-read --allow-write cli.ts --enable-properties input/script.ts output/script_ts.json");
+    console.error("");
+    console.error("Options:");
+    console.error("  --enable-properties   Include detailed node properties (default: disabled)");
+    console.error("  --disable-properties  Explicitly disable properties (default behavior)");
     Deno.exit(1);
   }
 
-  const inputFile = args[0];
-  const outputFile = args[1] || undefined;
+  const inputFile = fileArgs[0];
+  const outputFile = fileArgs[1] || undefined;
 
   try {
     // Read input file
@@ -32,15 +53,25 @@ async function main() {
 
     // Parse the source file
     const scriptTarget: ScriptTarget = 99; // Latest
-    const { sourceFile } = createSourceFile(
+    const { sourceFile, bindingTools } = createSourceFile(
       api,
       code,
       scriptTarget,
       scriptKind,
     );
 
-    // Serialize to JSON
-    const output = serializeAST(api, sourceFile, TreeMode.forEachChild);
+    // Enable binding - call bindingTools to get type checker
+    const binding = bindingTools();
+
+    // Serialize to JSON with flags
+    const output = serializeAST(
+      api, 
+      sourceFile, 
+      TreeMode.forEachChild,
+      true, // bindingEnabled
+      binding,
+      propertiesEnabled  // ← ADDED: Pass properties flag
+    );
     const jsonOutput = JSON.stringify(output, null, 2);
 
     // Write output
@@ -50,6 +81,13 @@ async function main() {
       console.log(`📊 Total nodes: ${output.nodes.length}`);
       console.log(`📝 Script kind: ${output.metadata.scriptKind}`);
       console.log(`🎯 TypeScript version: ${output.metadata.tsVersion}`);
+      console.log(`🔗 Binding: ${output.metadata.bindingEnabled ? 'enabled' : 'disabled'}`);
+      console.log(`📦 Properties: ${output.metadata.propertiesEnabled ? 'enabled' : 'disabled'}`);  // ← ADDED
+      
+      // Show file size info
+      const stats = await Deno.stat(outputFile);
+      const sizeKB = (stats.size / 1024).toFixed(2);
+      console.log(`💾 Output size: ${sizeKB} KB`);
     } else {
       console.log(jsonOutput);
     }
